@@ -59,7 +59,7 @@ One file per project holds the work still to do across tasks: what signed-off in
 | Observation | Stage | Next |
 |---|---|---|
 | no `intent.md`, `plan.md` empty | no active work | `tk-intent <title>` (scaffold) |
-| `intent.md` whose human sections (Background, Goal, Success criteria, Requirements) are all empty: only the template's guide comment, blank lines, a bare `- `, or a `- from backlog:` bullet (the same test `tk-intent` uses) | intent scaffolded | the human writes the draft, then `tk-intent` |
+| `intent.md` whose human sections (Background, Goal, Success criteria, Requirements) are all empty: only the template's guide comment, blank lines, a bare `- `, or a `- from backlog (<section>):` bullet (the same test `tk-intent` uses) | intent scaffolded | the human writes the draft, then `tk-intent` |
 | `intent.md` whose requirements are not all `R`-numbered with an acceptance criterion, `plan.md` empty | intent drafted | `tk-intent` (interview) |
 | `intent.md` with every requirement `R`-numbered with an acceptance criterion, `plan.md` empty | intent written | `tk-plan` (which offers `tk-grill` if `## Open questions` is non-empty) |
 | `plan.md` filled, 0 boxes checked in `todo.md` | plan written | `tk-implement` (`next` is the approval; asks when invoked directly) |

@@ -79,9 +79,9 @@ Resolve and strip `--task` by the shared Task selection contract first; for a ti
 1. Compute `DATE` with `date -u +%Y-%m-%dT%H:%M:%S.000Z`, never a bare date. Keep `TITLE` exactly as given, without the language token.
 2. Copy the template to `<tasks>/intent.md`, substituting the placeholders. Create the selected new task directory; never reuse an existing directory for a new scaffold. Change nothing else except step 3; the guide comments stay.
 3. **Backlog item.** Starting a task takes its item off the backlog ([tk-workflow Backlog](../tk-workflow/SKILL.md#backlog)). Read the backlog; a missing file means no item, and this step does nothing.
-   - The source is the item the human named or pasted, else the item whose `<what to do>` is the title. Found → that item, no question.
+   - The source is the item the human named or pasted, else the item whose `<what to do>` is the title. Exactly one such item → that item, no question. Several (the same title in different sections) → ask once, listing them with their sections, with "none of these" as the last option.
    - Otherwise, items describing the same work as the title are candidates. One or several → ask once, listing them, with "none of these" as the last option. No candidate → no item, no question.
-   - With an item: delete its line from the backlog, and the module section if it is now empty. Put the line, verbatim, as the first bullet of `## Background` under its guide comment: `- from backlog: <line>`. `tk-intent archive` reads it to offer the item back (step 7).
+   - With an item: first save the record as the first bullet of `## Background`, under its guide comment: `- from backlog (<section>): <item>`, where `<section>` is the code of the section that held it (`CORE`, `General`) and `<item>` is the line verbatim without its leading `- `. Only after that save succeeds, delete the line from the backlog, and the section if it is now empty. If either write fails, report an incomplete scaffold and keep what was saved, so the item is never in neither file. `tk-intent archive` reads the record to offer the item back to the same section (step 7).
 4. Print the path, the backlog item removed (if any), the section list the human is expected to fill (Background … Requirements), and the command to come back with (`/tk-intent --task <slug>`).
 5. **End the turn.** Do not fill any section, do not start the interview.
 
@@ -92,7 +92,7 @@ Done when the file exists and the human has the path.
 - Pasted draft in chat → if `<tasks>` is free, save it to `<tasks>/intent.md` (frontmatter from the template, H1 and body as pasted), run step 1.3's backlog step on its title, and continue; if busy, refuse as in step 0.
 - Otherwise open `<tasks>/intent.md`.
 
-**Still a scaffold?** A section is empty when it holds only its guide comment, blank lines, a bare `- `, or the `- from backlog:` bullet step 1 wrote. If Background, Goal, Success criteria and Requirements are all empty, the human has not written yet: say so, repeat the path and the section list, and end the turn. Do not interview an empty file and do not write the draft for them.
+**Still a scaffold?** A section is empty when it holds only its guide comment, blank lines, a bare `- `, or the `- from backlog (<section>):` bullet step 1 wrote. If Background, Goal, Success criteria and Requirements are all empty, the human has not written yet: say so, repeat the path and the section list, and end the turn. Do not interview an empty file and do not write the draft for them.
 
 Done when the intent is open and the human has written content in it.
 
@@ -139,7 +139,7 @@ Print a five-line summary (goal, R-id count, module, non-goals and open question
    - superseded by: AGENT004, AGENT005
    ```
 
-5. **Backlog item**: if `## Background` carries a `- from backlog: <line>` bullet, ask once whether to put the item back on the backlog (recommended: yes when the reason says the work is still wanted, such as postponed or split differently; no when it is no longer wanted or a superseding intent covers it). Yes → append the line verbatim at the end of its module section by [tk-workflow Backlog](../tk-workflow/SKILL.md#backlog), skipping it if the backlog already holds the same work. No bullet → no question.
+5. **Backlog item**: if `## Background` carries a `- from backlog (<section>): <item>` bullet, ask once whether to put the item back on the backlog (recommended: yes when the reason says the work is still wanted, such as postponed or split differently; no when it is no longer wanted or a superseding intent covers it). Yes → append `- <item>` verbatim at the end of the saved `## <section>` by [tk-workflow Backlog](../tk-workflow/SKILL.md#backlog), recreating that section when it no longer exists, and skipping it if the backlog already holds the same work. Its old position is not recorded; the human reorders by hand. No bullet → no question.
 6. **Name and move** it to `<intents dir>/archived/<MODULE><NNN>-<slug>.md` by the Path and filename rule.
 7. **Clean and stop**: after the move succeeds, delete this task's plan/todo/baseline/reviews/debates by `tk-signoff` §4 and remove its directory if empty. Create no archive copies or replacement report. Print the intent's new path, whether the backlog item went back, and the files ready to commit (the backlog included when it changed). Clear this task's session selection and approval; leave other tasks untouched. End the turn.
 
@@ -158,12 +158,12 @@ New intents always start in `<tasks>/intent.md`; a legacy intent is never moved 
 ## Verification
 
 - [ ] Scaffold wrote only the template, placeholders filled, at `<tasks>/intent.md`, chose a stable task slug but computed no ID or module, and ended the turn.
-- [ ] A task started from a backlog item removed that line from the backlog and kept it verbatim as `from backlog:` in Background; a loose or multiple match was asked once, never guessed.
+- [ ] A task started from a backlog item removed that line from the backlog and kept it verbatim with its section as `from backlog (<section>):` in Background, saved before the backlog line was deleted; a loose or multiple match, including the same title in several sections, was asked once, never guessed.
 - [ ] A busy `<tasks>` was never overwritten; the human got resume / archive / a different slug.
 - [ ] The human wrote the draft; this skill asked and patched. An empty scaffold was handed back, not filled.
 - [ ] Every requirement has an R-id, MUST/SHOULD, and an acceptance criterion; `module:` is set.
 - [ ] No file paths, library choices, or schemas outside Planning hints.
 - [ ] No guide comments left in the finalized document.
 - [ ] Turn ended after the summary; `tk-plan` was not started.
-- [ ] `archive` deleted an untouched scaffold without spending an ID; otherwise it appended `## Archived` with a reason, named the file and moved it under `archived/`, and deleted only the selected task's temporary artifacts after the move succeeded (with confirmation when a filled plan was present); a `from backlog:` item was offered back once.
+- [ ] `archive` deleted an untouched scaffold without spending an ID; otherwise it appended `## Archived` with a reason, named the file and moved it under `archived/`, and deleted only the selected task's temporary artifacts after the move succeeded (with confirmation when a filled plan was present); a `from backlog` item was offered back once, to its saved section.
 - [ ] `NNN` numbering counted `archived/`; every other intent lookup ignored it.

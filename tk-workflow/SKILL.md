@@ -4,7 +4,7 @@ description: "Hub and driver for the tk staged workflow: shows where work stands
 argument-hint: "[status | start [<title> [ko|en]] | next | all | slice] [--task <slug|path>]"
 disable-model-invocation: true
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
 ---
 
 # tk-workflow
@@ -14,17 +14,18 @@ Five stages, state derived from files. One agent drives; peers join for review a
 ```
  [0] tk-intent ─▶ [1] tk-plan ─▶ [2] tk-implement ─▶ [3] tk-verify ─▶ [4] tk-signoff
    intent.md        plan.md,todo.md  code + todo.md      plan.md          intent → docs/intents/<ID>,
-   (tasks/<slug>)   (tasks/<slug>)   checkboxes          ## Verification  specs, remove selected task
-                                                                          ──▶ the human commits
+   (tasks/<slug>)   (tasks/<slug>)   checkboxes          ## Verification  specs, leftovers → backlog,
+   started item ✕                                                         remove selected task
+   from backlog                                                           ──▶ the human commits
 ```
 
-`docs/tasks/<slug>/` holds one work item: `intent.md`, `plan.md`, `todo.md`, `baseline.md`, `reviews/` and `debates/`. Several task folders can coexist. On Go, signoff moves the intent with its Outcome to `docs/intents/<MODULE><NNN>-<slug>.md` and deletes that task's temporary artifacts. Only the intent remains as the task record; specs describe current behaviour. No completion report or plan/todo archive is created. The human commits after signoff.
+`docs/tasks/<slug>/` holds one work item: `intent.md`, `plan.md`, `todo.md`, `baseline.md`, `reviews/` and `debates/`. Several task folders can coexist. On Go, signoff moves the intent with its Outcome to `docs/intents/<MODULE><NNN>-<slug>.md`, appends the work it leaves behind to the backlog, and deletes that task's temporary artifacts. Only the intent remains as the task record; specs describe current behaviour; `docs/backlog.md` lists what is still to do. No completion report or plan/todo archive is created. The human commits after signoff.
 
 `tk-grill` is the shared interview used by `tk-intent` and `tk-plan`. `tk-check` is the shared mechanical gate: it runs the repo's typecheck, lint, format, tests and build and fixes what they report. `tk-implement` calls it at every boundary on the change's files only (related tests, no build), `tk-verify` once at the end over every package (`all`: full suites and build), and it works on its own. `tk-intent archive` takes a dropped intent out of the flow into `archived/`. `tk-setup` writes the per-repo config. `tk-multi-review` and `tk-multi-debate` bring peer agents (claude, codex, grok) in at any gate; they read, the orchestrating agent writes.
 
 ## Config
 
-Read `docs/agents/tk-workflow.md` first. If missing, show the defaults (single package at repo root; `docs/intents/`, `docs/specs/{module}/`, `docs/tasks/`; commands discovered from `package.json` and CI) and ask once per session whether to proceed with them, pointing at `/tk-setup`. If the folder shows several packages or repos, recommend `/tk-setup` instead of defaults.
+Read `docs/agents/tk-workflow.md` first. If missing, show the defaults (single package at repo root; `docs/intents/`, `docs/specs/{module}/`, `docs/tasks/`, `docs/backlog.md`; commands discovered from `package.json` and CI) and ask once per session whether to proceed with them, pointing at `/tk-setup`. If the folder shows several packages or repos, recommend `/tk-setup` instead of defaults.
 
 ## Task selection
 
@@ -41,12 +42,24 @@ Every task-aware stage and helper uses this contract, including direct slash-com
 
 An active candidate is a task directory containing workflow artifacts (`intent.md`, non-placeholder `plan.md`/`todo.md`, `baseline.md`, `reviews/` or `debates/`). A folder alone is not active. Derived stage and approval are separate from the session's task selection.
 
+## Backlog
+
+One file per project holds the work still to do across tasks: what signed-off intents left behind and what was noticed along the way. Agents that suggest the next task (such as tk-octo's `Ask an agent`) read it first.
+
+- **Location:** config `## Docs` → `backlog:`, relative to the docs home. Without that line, `docs/backlog.md`. A missing file is an empty backlog.
+- **Shape:** `# Backlog`, then one `## <CODE>` section per module code from the config's Modules table, and `## General` for work that belongs to no module or when the table is empty. A section is created when its first item arrives and removed when its last item leaves. Order inside a section is priority; the human reorders by hand.
+- **Item:** one line, `- <what to do> — <why> · from: <intent ID or discovered>`. `from:` names the signed-off intent that left the work, or `discovered` for work found outside any intent's leftovers.
+- **Writers:** `tk-signoff` appends a Go task's leftovers (its §4); `tk-intent` removes the item a new task starts from, and `tk-intent archive` may put it back (its step 1 and step 7). The human may add, edit, reorder or delete lines at any time. No other stage writes it.
+- **Section of an item:** the module whose behaviour the item would change; when that is unclear, the module of the intent that left it; `## General` when neither applies.
+- **No duplicates:** before appending, compare with the lines already there; an item naming the same work in the same place is not added again.
+- The backlog is a plain tracked document. Its edits land in the human's commit after signoff, with the rest of the task.
+
 ## State (derived, never stored)
 
 | Observation | Stage | Next |
 |---|---|---|
 | no `intent.md`, `plan.md` empty | no active work | `tk-intent <title>` (scaffold) |
-| `intent.md` whose human sections (Background, Goal, Success criteria, Requirements) are all empty: only the template's guide comment, blank lines, or a bare `- ` (the same test `tk-intent` uses) | intent scaffolded | the human writes the draft, then `tk-intent` |
+| `intent.md` whose human sections (Background, Goal, Success criteria, Requirements) are all empty: only the template's guide comment, blank lines, a bare `- `, or a `- from backlog:` bullet (the same test `tk-intent` uses) | intent scaffolded | the human writes the draft, then `tk-intent` |
 | `intent.md` whose requirements are not all `R`-numbered with an acceptance criterion, `plan.md` empty | intent drafted | `tk-intent` (interview) |
 | `intent.md` with every requirement `R`-numbered with an acceptance criterion, `plan.md` empty | intent written | `tk-plan` (which offers `tk-grill` if `## Open questions` is non-empty) |
 | `plan.md` filled, 0 boxes checked in `todo.md` | plan written | `tk-implement` (`next` is the approval; asks when invoked directly) |
@@ -94,7 +107,7 @@ Approval is explicit. "알아서 해" and "whatever you think" are delegation: o
 - **Turn boundary.** A stage saves its artifact, prints a short summary and the next command, and ends the turn. One stage per turn. A checkpoint a stage invokes mid-run (`tk-implement` → `tk-check baseline` / `phase` / `slice`, `tk-verify slice`) belongs to that stage's turn and does not end it.
 - **Approval lives in conversation**, checked by the next stage at its start, never stored in files. `다음` / `next` **is** the approval: a stage entered through the driver does not ask "shall I start?" again; a stage invoked directly by its slash command does.
 - **One folder per work item.** Parallel tasks use distinct stable slugs; all stages follow Task selection above. Worktrees remain useful for isolating code changes.
-- **Commit after signoff.** On Go, `tk-signoff` records the concise Outcome, moves the intent under its ID, and deletes only the selected task's temporary artifacts, without placeholders or a replacement completion document. Other tasks stay untouched. The human commits the code, intent, spec updates and cleanup; no stage asks for a commit first.
+- **Commit after signoff.** On Go, `tk-signoff` records the concise Outcome, moves the intent under its ID, appends the leftovers to the backlog, and deletes only the selected task's temporary artifacts, without placeholders or a replacement completion document. Other tasks stay untouched. The human commits the code, intent, spec updates, backlog and cleanup; no stage asks for a commit first.
 - **git is read-only for the agent**: `status`, `diff`, `log`. Commits, pushes, stashes, checkouts are the human's.
 - **Commands come from the repo** (config, `package.json`, CI), discovered and run by `tk-check`. Warnings fail; a tool is never silenced to pass, and what failed before the work is reported, not fixed. The format check follows each repo's own rule: `enforce` when the repo runs its formatter (script, CI, hook, lint rule), `advisory` (reported, never blocking, never written) when it only carries the config; the config's Verify table can set either. Run a command again only after code changed.
 - **Language**: talk to the user in the config's conversation language; write documents in the config's document language; keep code, identifiers and commands untranslated.
@@ -105,6 +118,6 @@ Approval is explicit. "알아서 해" and "whatever you think" are delegation: o
 
 - [ ] Task selection was unambiguous and passed to every handoff; no shared current pointer was written.
 - [ ] State was derived from the selected task's files, not from memory of the conversation.
-- [ ] Completion retained only the intent as the task record, updated specs as needed, and left sibling tasks untouched.
+- [ ] Completion retained only the intent as the task record, updated specs as needed, appended the leftovers to the backlog, and left sibling tasks untouched.
 - [ ] The next command printed matches the state table.
 - [ ] No stage ran without the human's explicit approval of the previous artifact.

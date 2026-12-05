@@ -1,10 +1,10 @@
 ---
 name: tk-setup
-description: "Configure a repo for the tk-* workflow skills: layout, docs paths, module codes, verify commands. Run once per repo."
+description: "Configure a repo for the tk-* workflow skills: layout, docs paths (backlog included), module codes, verify commands. Run once per repo."
 argument-hint: "[optional notes about the repo]"
 disable-model-invocation: true
 metadata:
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # tk-setup
@@ -18,7 +18,7 @@ Read before asking. Collect:
 - **Repo shape**: `git remote -v`, `git rev-parse --show-toplevel`. Is the working folder itself a repo, or a folder holding several repos (`backend/`, `frontend/` each with `.git`)?
 - **Packages**: every `package.json` (or `pyproject.toml`, `go.mod`, `Cargo.toml`) within two levels; lockfile → package manager; `pnpm-workspace.yaml` / `workspaces` field.
 - **Commands**: each package's scripts for typecheck, lint, format, test and build; their write modes (`lint:fix`, `format` / `format:write`, or the tools' own `--fix` / `--write`) and the test runner's related-tests mode (`vitest related --run`, `jest --findRelatedTests`), which `tk-check` uses; each formatter's gate: `enforce` when the repo runs it (a format or format-check script, a CI step, a pre-commit hook such as husky, lint-staged or lefthook, or a lint rule like `prettier/prettier`), with the file scope that runner applies (the hook's glob, the script's paths), `advisory` when the repo only carries its config or dependency (`eslint-config-prettier` alone runs nothing), whose command is then the installed formatter's own check mode, or `none` when the formatter is not installed; checked-in wrappers; CI workflows under `.github/workflows/` and what they actually run. CI is the source of truth for what gates merges.
-- **Existing docs**: `docs/` tree; any `intents/`, `specs/`, `tasks/`, `plans/` folders, possibly nested as `docs/<module>/…`; existing intent filenames and their module codes (`AGENT001-…` → `AGENT`).
+- **Existing docs**: `docs/` tree; any `intents/`, `specs/`, `tasks/`, `plans/` folders, possibly nested as `docs/<module>/…`; an existing backlog file (`docs/backlog.md`); existing intent filenames and their module codes (`AGENT001-…` → `AGENT`).
 - **Existing agent config**: `CLAUDE.md`, `AGENTS.md`, an `## Agent skills` block, `docs/agents/*.md` from other skill sets.
 - **Peer agents**: which of `claude`, `codex`, `grok` are on `PATH` (`command -v`), and whether this session runs inside herdr (`HERDR_ENV=1`). These feed `## Peers` for `tk-multi-review` / `tk-multi-debate`, and the names and command overrides `tk-verify <peer…>` uses.
 
@@ -38,6 +38,8 @@ Show the filled draft. Then ask only the items exploration could not settle, one
 Skip any question whose answer exploration already gave.
 
 Use a concrete `tasks_root` such as `docs/tasks/` or `docs/cpq-react-agent/tasks/`. Do not configure a shared active task or `current` pointer. On re-runs, replace the old `tasks:` key with `tasks_root:` using the same root path; leave existing task files in place (the workflow supports legacy flat work).
+
+Write `backlog: docs/backlog.md` under `## Docs` without asking; on re-runs add the line when it is missing and keep a path the human already set. Do not create the backlog file: `tk-signoff` creates it with its first item, and a missing file is an empty backlog ([tk-workflow Backlog](../tk-workflow/SKILL.md#backlog)).
 
 ## 3. Write
 
@@ -71,6 +73,7 @@ Done when both files exist and the config has no unresolved question marks. Tell
 - intents: docs/intents/          # signed-off intents, moved here at signoff; may contain {module} (lowercase module code)
 - specs:   docs/specs/{module}/   # one file per topic inside a module
 - tasks_root: docs/tasks/         # each task uses <tasks_root>/<slug>/; only its intent survives signoff
+- backlog: docs/backlog.md        # work still to do: tk-signoff appends leftovers, tk-intent removes the item a task starts from
 
 ## Modules
 | code  | name | code locations |
@@ -99,5 +102,6 @@ Done when both files exist and the config has no unresolved question marks. Tell
 - [ ] Every `Verify` command was found in scripts or CI, or is the write or related-tests mode of a tool found there, or, for an `advisory` gate, the check mode of an installed formatter; none guessed.
 - [ ] Every format command carries its gate, `enforce` only where the repo runs the formatter or the human chose it, with the runner's file scope when it is narrower.
 - [ ] `Modules` codes match existing intent filenames, if any.
+- [ ] `## Docs` has a `backlog:` line; no backlog file was created.
 - [ ] The pointer block is in exactly one of `CLAUDE.md` / `AGENTS.md`.
 - [ ] Every `Peers` kind is installed on this machine, or the row is marked `not installed`.

@@ -26,7 +26,7 @@ tkhwang 의 개인 [agent skills](https://docs.claude.com/en/docs/claude-code/sk
 
 | Skill | 단계 | 하는 일 |
 |-------|------|---------|
-| [`tk-setup`](tk-setup/) | repo 당 1회 | repo 를 탐색해 `docs/agents/tk-workflow.md` 를 씁니다: 레이아웃, 문서 경로(backlog 포함), 모듈 코드, 검증 커맨드, peer. |
+| [`tk-setup`](tk-setup/) | repo 당 1회 (workbranch 에서는 product 당) | repo 를 탐색해 `docs/agents/tk-workflow.md` 를 씁니다: 레이아웃, 문서 경로(backlog 포함), 모듈 코드, 검증 커맨드, peer. |
 | [`tk-workflow`](tk-workflow/) | 허브 | 파일에서 현재 단계를 유도하고 다음 skill 로 라우팅합니다. `다음` / `수정:` / `all` · `slice` / `점검` / `검증` / `리뷰` / `토론` 으로 흐름을 몹니다. |
 | [`tk-intent`](tk-intent/) | [0] | `/tk-intent "제목"` 이 안내 주석이 있는 템플릿으로 `docs/tasks/<slug>/intent.md` 를 만들고 시작한 항목을 `docs/backlog.md` 에서 지우며, 사람이 초안을 쓰면 `/tk-intent` 가 코드와 대조해 읽고 중요한 공백만 묻고, 요구사항에 `R1`, `R2`, … 번호를 붙이고 모듈을 정합니다. ID 는 intent 가 `docs/tasks/` 를 떠날 때 붙습니다: signoff 때 `docs/intents/AGENT001-slug.md` 로, 또는 폐기하면 `/tk-intent archive` 가 이유를 남기고 `archived/` 로 옮깁니다. |
 | [`tk-plan`](tk-plan/) | [1] | intent 를 `docs/tasks/<slug>/plan.md` + `todo.md` 로 바꿉니다. 업계 best practice 를 조사해 최소 patch 가 아닌 더 나은 설계를 계획하고(Design direction, 근거 포함), 검사 가능한 Quality bar 를 적습니다. 세로 슬라이스, 슬라이스 안은 Backend → Frontend, R-id 커버리지 매트릭스, 미결 결정 0. |
@@ -54,7 +54,7 @@ tkhwang 의 개인 [agent skills](https://docs.claude.com/en/docs/claude-code/sk
 ## 변경 하나의 흐름
 
 ```text
-/tk-setup                       repo 당 1회
+/tk-setup                       repo 당 1회 (workbranch 에서는 product 당)
 /tk-intent 테넌트 내보내기         템플릿으로 docs/tasks/<slug>/intent.md 생성 (기본 한글, 끝에 `en` 이면 영문)
 (초안을 직접 채움)
 /tk-intent                      인터뷰 → 요구사항 R1…Rn, 모듈
@@ -82,7 +82,7 @@ git commit                      signoff 다음에 사람이: 코드, intent, spe
 | `docs/tasks/<slug>/reviews/`, `docs/tasks/<slug>/debates/` | 현재 작업 동안만 | peer 별 프롬프트와 답변(리뷰와 검증 감사), 분류 결과, 토론 라운드와 종합 |
 | `docs/specs/<module>/` | 영구 | 각 모듈이 지금 어떻게 동작하는지, 시제 없는 문장으로 |
 | `docs/backlog.md` | 영구, repo 당 | 남은 할 일. 모듈마다 `## <MODULE>` 절(그 밖은 `## General`), 항목 한 줄 `- <할 일> — <왜> · from: <intent ID 또는 discovered>`. signoff 가 덧붙이고, 작업을 시작하면 그 항목을 지우고, 순서는 사람이 고칩니다 |
-| `docs/agents/tk-workflow.md` | repo 당 | `tk-setup` 이 쓰는 설정 |
+| `docs/agents/tk-workflow.md` | repo 당 (workbranch 에서는 product 당) | `tk-setup` 이 쓰는 설정. workbranch 에서는 모든 repo 밖 product 폴더에 두고 task root 마다 링크합니다 |
 
 `tasks_root`(기본 `docs/tasks/`) 아래에 작업마다 고유하고 고정된 slug 폴더를 만듭니다. 예를 들어 `docs/cpq-react-agent/tasks/tool-surface-policy/` 와 `docs/cpq-react-agent/tasks/insight-expert-generalization/` 을 동시에 사용할 수 있습니다. `/tk-intent "제목" --task tool-surface-policy` 로 시작하고, `/tk-plan --task tool-surface-policy` 처럼 선택합니다. 명시한 작업 → 현재 대화의 작업 → 유일한 활성 작업 순서로 선택하며, 여러 후보가 있으면 묻습니다. 공유 `current` 파일은 만들지 않습니다.
 

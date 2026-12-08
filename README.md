@@ -26,7 +26,7 @@ tkhwang's personal [agent skills](https://docs.claude.com/en/docs/claude-code/sk
 
 | Skill | Stage | What it does |
 |-------|-------|--------------|
-| [`tk-setup`](tk-setup/) | once per repo | Explores the repo and writes `docs/agents/tk-workflow.md`: layout, docs paths (the backlog included), module codes, verify commands, peers. |
+| [`tk-setup`](tk-setup/) | once per repo (per product with workbranch) | Explores the repo and writes `docs/agents/tk-workflow.md`: layout, docs paths (the backlog included), module codes, verify commands, peers. |
 | [`tk-workflow`](tk-workflow/) | hub | Derives the current stage from the files, routes to the next skill, and drives the flow with `next` / `revise:` / `all` · `slice` / `check` / `verify` / `review` / `debate`. |
 | [`tk-intent`](tk-intent/) | [0] | `/tk-intent "title"` scaffolds `docs/tasks/<slug>/intent.md` from a guided template, taking the item it starts from off `docs/backlog.md`; you write the draft; `/tk-intent` again reads it against the code, asks the important gaps, numbers requirements as `R1`, `R2`, … and settles the module. The intent gets its ID only when it leaves `docs/tasks/`: at signoff as `docs/intents/AGENT001-slug.md`, or through `/tk-intent archive`, which records why it was dropped and moves it to `archived/`. |
 | [`tk-plan`](tk-plan/) | [1] | Turns the intent into `docs/tasks/<slug>/plan.md` + `todo.md`. Researches current best practice and plans the better design rather than the minimal patch (Design direction, with references), writes a checkable Quality bar, and cuts vertical slices, each Backend → Frontend, with an R-id coverage matrix and no open decisions. |
@@ -54,7 +54,7 @@ Other agents join as read-only peers. The orchestrator stays the one agent that 
 ## How one change flows
 
 ```text
-/tk-setup                       once per repo
+/tk-setup                       once per repo (per product with workbranch)
 /tk-intent Tenant export        scaffold docs/tasks/<slug>/intent.md (Korean template; append `en` for English)
 (you fill in the draft)
 /tk-intent                      interview → requirements R1…Rn, module
@@ -82,7 +82,7 @@ After the first `/tk-workflow` or stage command in a session, the plain words `n
 | `docs/tasks/<slug>/reviews/`, `docs/tasks/<slug>/debates/` | current work only | each peer's prompt and answer (reviews and verify audits), the triage, the debate rounds and synthesis |
 | `docs/specs/<module>/` | permanent | how each module behaves now, written in timeless language |
 | `docs/backlog.md` | permanent, per repo | work still to do, one `## <MODULE>` section each (`## General` otherwise), one line per item: `- <what> — <why> · from: <intent ID or discovered>`. Signoff appends, starting a task removes its item, you reorder by hand |
-| `docs/agents/tk-workflow.md` | per repo | the configuration `tk-setup` writes |
+| `docs/agents/tk-workflow.md` | per repo (per product in a workbranch workspace) | the configuration `tk-setup` writes; with workbranch it lives in the product folder outside every repo and each task root links it |
 
 Each task has a unique, stable slug under `tasks_root` (default `docs/tasks/`), for example `docs/cpq-react-agent/tasks/tool-surface-policy/` and `docs/cpq-react-agent/tasks/insight-expert-generalization/`. Start with `/tk-intent "Title" --task tool-surface-policy`; select it with `/tk-plan --task tool-surface-policy`. Selection is explicit task → task selected in this conversation → sole active task; ambiguous candidates require a choice. There is no shared `current` file.
 

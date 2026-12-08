@@ -82,7 +82,7 @@ After the first `/tk-workflow` or stage command in a session, the plain words `n
 | `docs/tasks/<slug>/reviews/`, `docs/tasks/<slug>/debates/` | current work only | each peer's prompt and answer (reviews and verify audits), the triage, the debate rounds and synthesis |
 | `docs/specs/<module>/` | permanent | how each module behaves now, written in timeless language |
 | `docs/backlog.md` | permanent, per repo | work still to do, one `## <MODULE>` section each (`## General` otherwise), one line per item: `- <what> — <why> · from: <intent ID or discovered>`. Signoff appends, starting a task removes its item, you reorder by hand |
-| `docs/agents/tk-workflow.md` | per repo | the configuration `tk-setup` writes |
+| `docs/agents/tk-workflow.md` | per repo (per product in a workbranch workspace) | the configuration `tk-setup` writes; with workbranch it lives in the product folder outside every repo and each task root links it |
 
 Each task has a unique, stable slug under `tasks_root` (default `docs/tasks/`), for example `docs/cpq-react-agent/tasks/tool-surface-policy/` and `docs/cpq-react-agent/tasks/insight-expert-generalization/`. Start with `/tk-intent "Title" --task tool-surface-policy`; select it with `/tk-plan --task tool-surface-policy`. Selection is explicit task → task selected in this conversation → sole active task; ambiguous candidates require a choice. There is no shared `current` file.
 

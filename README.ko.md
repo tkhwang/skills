@@ -82,7 +82,7 @@ git commit                      signoff 다음에 사람이: 코드, intent, spe
 | `docs/tasks/<slug>/reviews/`, `docs/tasks/<slug>/debates/` | 현재 작업 동안만 | peer 별 프롬프트와 답변(리뷰와 검증 감사), 분류 결과, 토론 라운드와 종합 |
 | `docs/specs/<module>/` | 영구 | 각 모듈이 지금 어떻게 동작하는지, 시제 없는 문장으로 |
 | `docs/backlog.md` | 영구, repo 당 | 남은 할 일. 모듈마다 `## <MODULE>` 절(그 밖은 `## General`), 항목 한 줄 `- <할 일> — <왜> · from: <intent ID 또는 discovered>`. signoff 가 덧붙이고, 작업을 시작하면 그 항목을 지우고, 순서는 사람이 고칩니다 |
-| `docs/agents/tk-workflow.md` | repo 당 | `tk-setup` 이 쓰는 설정 |
+| `docs/agents/tk-workflow.md` | repo 당 (workbranch 에서는 product 당) | `tk-setup` 이 쓰는 설정. workbranch 에서는 모든 repo 밖 product 폴더에 두고 task root 마다 링크합니다 |
 
 `tasks_root`(기본 `docs/tasks/`) 아래에 작업마다 고유하고 고정된 slug 폴더를 만듭니다. 예를 들어 `docs/cpq-react-agent/tasks/tool-surface-policy/` 와 `docs/cpq-react-agent/tasks/insight-expert-generalization/` 을 동시에 사용할 수 있습니다. `/tk-intent "제목" --task tool-surface-policy` 로 시작하고, `/tk-plan --task tool-surface-policy` 처럼 선택합니다. 명시한 작업 → 현재 대화의 작업 → 유일한 활성 작업 순서로 선택하며, 여러 후보가 있으면 묻습니다. 공유 `current` 파일은 만들지 않습니다.
 

@@ -1,6 +1,6 @@
 ---
 name: tk-setup
-description: "Configure a repo for the tk-* workflow skills: layout, docs paths (backlog included), module codes, verify commands. Run once per repo."
+description: "Configure a repo for the tk-* workflow skills: layout, docs paths (backlog included), module codes, verify commands. Run once per repo, or once per product in a workbranch workspace."
 argument-hint: "[optional notes about the repo]"
 disable-model-invocation: true
 metadata:
@@ -41,7 +41,7 @@ Skip any question whose answer exploration already gave.
 
 Use a concrete `tasks_root` such as `docs/tasks/` or `docs/cpq-react-agent/tasks/`. Do not configure a shared active task or `current` pointer. On re-runs, replace the old `tasks:` key with `tasks_root:` using the same root path; leave existing task files in place (the workflow supports legacy flat work).
 
-Write `backlog: docs/backlog.md` under `## Docs` without asking; on re-runs add the line when it is missing and keep a path the human already set. Do not create the backlog file: `tk-signoff` creates it with its first item, and a missing file is an empty backlog ([tk-workflow Backlog](../tk-workflow/SKILL.md#backlog)).
+Write `backlog: docs/backlog.md` under `## Docs` without asking, except in a workbranch workspace, where the line carries the backlog path chosen in the docs-paths question (`<repo>/docs/backlog.md` when it is inside a repo); on re-runs add the line when it is missing and keep a path the human already set. Do not create the backlog file: `tk-signoff` creates it with its first item, and a missing file is an empty backlog ([tk-workflow Backlog](../tk-workflow/SKILL.md#backlog)).
 
 ## 3. Write
 

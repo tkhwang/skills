@@ -26,7 +26,7 @@ tkhwang 의 개인 [agent skills](https://docs.claude.com/en/docs/claude-code/sk
 
 | Skill | 단계 | 하는 일 |
 |-------|------|---------|
-| [`tk-setup`](tk-setup/) | repo 당 1회 | repo 를 탐색해 `docs/agents/tk-workflow.md` 를 씁니다: 레이아웃, 문서 경로(backlog 포함), 모듈 코드, 검증 커맨드, peer. |
+| [`tk-setup`](tk-setup/) | repo 당 1회 (workbranch 에서는 product 당) | repo 를 탐색해 `docs/agents/tk-workflow.md` 를 씁니다: 레이아웃, 문서 경로(backlog 포함), 모듈 코드, 검증 커맨드, peer. |
 | [`tk-workflow`](tk-workflow/) | 허브 | 파일에서 현재 단계를 유도하고 다음 skill 로 라우팅합니다. `다음` / `수정:` / `all` · `slice` / `점검` / `검증` / `리뷰` / `토론` 으로 흐름을 몹니다. |
 | [`tk-intent`](tk-intent/) | [0] | `/tk-intent "제목"` 이 안내 주석이 있는 템플릿으로 `docs/tasks/<slug>/intent.md` 를 만들고 시작한 항목을 `docs/backlog.md` 에서 지우며, 사람이 초안을 쓰면 `/tk-intent` 가 코드와 대조해 읽고 중요한 공백만 묻고, 요구사항에 `R1`, `R2`, … 번호를 붙이고 모듈을 정합니다. ID 는 intent 가 `docs/tasks/` 를 떠날 때 붙습니다: signoff 때 `docs/intents/AGENT001-slug.md` 로, 또는 폐기하면 `/tk-intent archive` 가 이유를 남기고 `archived/` 로 옮깁니다. |
 | [`tk-plan`](tk-plan/) | [1] | intent 를 `docs/tasks/<slug>/plan.md` + `todo.md` 로 바꿉니다. 업계 best practice 를 조사해 최소 patch 가 아닌 더 나은 설계를 계획하고(Design direction, 근거 포함), 검사 가능한 Quality bar 를 적습니다. 세로 슬라이스, 슬라이스 안은 Backend → Frontend, R-id 커버리지 매트릭스, 미결 결정 0. |
@@ -54,7 +54,7 @@ tkhwang 의 개인 [agent skills](https://docs.claude.com/en/docs/claude-code/sk
 ## 변경 하나의 흐름
 
 ```text
-/tk-setup                       repo 당 1회
+/tk-setup                       repo 당 1회 (workbranch 에서는 product 당)
 /tk-intent 테넌트 내보내기         템플릿으로 docs/tasks/<slug>/intent.md 생성 (기본 한글, 끝에 `en` 이면 영문)
 (초안을 직접 채움)
 /tk-intent                      인터뷰 → 요구사항 R1…Rn, 모듈

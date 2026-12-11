@@ -52,4 +52,5 @@ When you are done: /tk-intent
 
 ## Decision Log
 <!-- Filled by tk-grill. One line per answer:
-     YYYY-MM-DD · Q<n> <title> → <answer> · <why> -->
+     YYYY-MM-DD · Q<n> [1|2] <title> → <answer> · <why>
+     [1] policy / architecture, [2] implementation choice -->

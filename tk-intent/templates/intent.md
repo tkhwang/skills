@@ -48,4 +48,5 @@ intents 폴더로 옮겨집니다.
 
 ## Decision Log
 <!-- tk-grill 이 채운다. 답 하나에 한 줄:
-     YYYY-MM-DD · Q<n> <title> → <answer> · <why> -->
+     YYYY-MM-DD · Q<n> [1|2] <title> → <answer> · <why>
+     [1] 정책·구조, [2] 구현 선택 -->

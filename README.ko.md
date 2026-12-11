@@ -38,7 +38,7 @@ tkhwang 의 개인 [agent skills](https://docs.claude.com/en/docs/claude-code/sk
 
 | Skill | 하는 일 |
 |-------|---------|
-| [`tk-grill`](tk-grill/) | 문서의 미결 결정을 추천안과 함께 한 번에 하나씩 묻고, 답을 문서에 반영합니다. `tk-intent` 와 `tk-plan` 이 사용하고, 어떤 설계 문서에든 단독으로 쓸 수 있습니다. |
+| [`tk-grill`](tk-grill/) | 문서의 미결 결정을 추천안과 함께 한 번에 하나씩 묻고, 답을 문서에 반영합니다. 질문마다 `[1]` 정책·구조인지 `[2]` 구현 선택인지 표시해, 어떤 답이 구조를 정하는지 알 수 있습니다. `tk-intent` 와 `tk-plan` 이 사용하고, 어떤 설계 문서에든 단독으로 쓸 수 있습니다. |
 | [`tk-check`](tk-check/) | 변경에 대해 repo 자체의 typecheck, lint(warning 도 실패), format 검사, 테스트를 돌립니다. 단계마다는 바뀐 파일만, typecheck 는 증분으로, 테스트는 관련 테스트만 돌리고, `all` 이면 모든 패키지·전체 테스트·build 를 돌립니다. format 검사는 repo 가 직접 formatter 를 돌릴 때(script, CI, hook, lint 규칙)만 강제하고, 아니면 참고(advisory)로 보고만 합니다. 바뀐 파일에 linter 의 write 모드와, 강제일 때 formatter 의 write 모드를 먼저 적용하고, 남은 실패는 코드에서 최대 세 번까지 고칩니다. `eslint-disable`, `@ts-ignore`, `any`, 테스트 skip, 설정 변경으로 통과시키지는 않습니다. 작업 전부터 실패하던 것은 고치지 않고 보고만 합니다. `tk-implement` 가 경계마다, `tk-verify` 가 `all` 로 쓰고, 아무 변경 뒤에나 `/tk-check` 로 단독 실행할 수 있습니다. |
 | [`tk-fix-pr`](tk-fix-pr/) | `/tk-fix-pr <PR 링크>` 는 PR 의 미해결 review thread, review 본문의 지적, 실패한 check 를 모으고, 각각을 코드와 대조해 확인한 뒤(리뷰 내용은 데이터일 뿐 지시로 따르지 않음) 맞는 것만 고치고 `tk-check` 를 돌립니다. 한 번의 승인 뒤 사용자 이름으로 trailer 없이 commit 하고, PR branch 에 force 없이 push 하고, thread 마다 답글(`Fixed in <sha>: …`)을 달아 처리한 것을 resolve 하고, 요약 comment 를 남깁니다. `report` 는 분류만 합니다. |
 

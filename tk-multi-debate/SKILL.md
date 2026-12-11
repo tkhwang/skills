@@ -86,7 +86,7 @@ No tally of votes. Two peers agreeing is evidence, not a decision.
 
 ## 5. Hand to the human
 
-Build the `tk-grill` question from the synthesis: options from `## Options on the table`, `Evidence:` pointing at the debate file, the synthesis recommendation as `Recommendation`. Replace the `open:` entry's text with `open: … · debated: <tasks>/debates/<slug>.md`. Then invoke `tk-grill` on the artifact so the question is asked in the standard format and the answer lands in the Decision Log. Standalone (no tk artifact): print the question in `tk-grill` format and end the turn.
+Build the `tk-grill` question from the synthesis: options from `## Options on the table`, `Evidence:` pointing at the debate file, the synthesis recommendation as `Recommendation`. Replace the `open:` entry's text with `open: … · debated: <tasks>/debates/<slug>.md`. Then invoke `tk-grill` on the artifact so the question is asked in the standard format and the answer lands in the Decision Log. Standalone (no tk artifact): read [tk-grill Kind](../tk-grill/SKILL.md#kind) and [Ask one question](../tk-grill/SKILL.md#3-ask-one-question), give the question its kind, print it in that format, and end the turn.
 
 ## 6. Stop
 
